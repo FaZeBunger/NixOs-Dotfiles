@@ -5,6 +5,7 @@
     ./hardware-configuration.nix
     ../../modules/system/virtualization.nix
     ../../modules/system/minecraft-optimization.nix
+    ../../modules/system/game_mode.nix
   ];
 
   networking.hostName = "susanoo";
