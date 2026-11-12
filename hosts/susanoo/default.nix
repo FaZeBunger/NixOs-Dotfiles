@@ -19,6 +19,14 @@
 services.displayManager.sessionPackages = [ pkgs.hyprland ];
 programs.xwayland.enable = true;
 
+
+programs.gamescope = {
+  enable = true;
+  capSysNice = true;
+};
+
+programs.steam.gamescopeSession.enable = true;
+
 # Install UWSM's user systemd units so noctalia-greeter can launch wayland sessions
 systemd.packages = [ pkgs.uwsm ];
 
@@ -80,7 +88,10 @@ xdg.portal = {
   # Pin to LTS kernel — linuxPackages_latest resolves to 7.2+ which breaks
   # NVIDIA 595.x kernel module compilation (missing strncpy API). Override
   # the common setting here until a fixed driver lands in nixpkgs stable.
-  boot.kernelPackages = pkgs.linuxPackages_6_12;
+  #
+  # (11-12-26) I changed to zen kernel for better gaming performance and hopefull stability in games.
+  #            It should still resolve to Linux 6.12.x which should have full driver support.
+  boot.kernelPackages = pkgs.linuxPackages_zen;
 
   # Enable NVIDIA drivers
   services.xserver.videoDrivers = [ "nvidia" ];
