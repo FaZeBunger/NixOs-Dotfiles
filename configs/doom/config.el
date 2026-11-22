@@ -192,11 +192,6 @@
           org-roam-ui-update-on-save t
           org-roam-ui-open-on-start t))
 
-(after! lsp-mode
-  (setq lsp-clients-clangd-args
-        '("--query-driver=/nix/store/**/bin/*gcc*"
-          "--background-index")))
-
 ;; Use the modern EPA pinentry behavior
 (setq epa-pinentry-mode 'loopback)
 (setq epg-gpg-program "gpg")
@@ -229,8 +224,22 @@
     (delete-file tmp-ics)
     (message "Canvas calendar synced.")))
 
-(setq lsp-clients-clangd-executable "clangd")
-(setq lsp-clients-clangd-args '("-j=6" "--background-index"))
+(after! lsp-mode
+  (let ((glibc-inc (string-trim
+                    (shell-command-to-string
+                     "nix eval --raw nixpkgs#glibc.dev.outPath 2>/dev/null"))))
+    (unless (string-empty-p glibc-inc)
+      (setenv "CPATH"
+              (let ((inc (concat glibc-inc "/include"))
+                    (cur (getenv "CPATH")))
+                (if (and cur (not (string-empty-p cur)))
+                    (concat inc ":" cur)
+                  inc)))))
+
+  (setq lsp-clients-clangd-args
+        '("--background-index"
+          "--header-insertion=never"
+          "--query-driver=/nix/store/*-gcc-wrapper-*/bin/*,/nix/store/*-clang-wrapper-*/bin/*")))
 
 (add-to-list 'default-frame-alist '(undecorated . t))
 

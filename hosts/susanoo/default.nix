@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, chaoticPkgs, chaoticUnfree, ... }:
 {
   imports = [
     ../common/system.nix
@@ -19,6 +19,11 @@
 services.displayManager.sessionPackages = [ pkgs.hyprland ];
 programs.xwayland.enable = true;
 
+services.scx = {
+  enable = true;
+  scheduler = "scx_lavd";   # scx_lavd is tailored specifically for gaming frametimes and latency
+  extraArgs = [ "--performance" ];
+};
 
 programs.gamescope = {
   enable = true;
@@ -85,16 +90,20 @@ xdg.portal = {
   systemd.targets.hibernate.enable =  false;
   systemd.targets.hybrid-sleep.enable =  false;
 
-  # Pin to LTS kernel — linuxPackages_latest resolves to 7.2+ which breaks
-  # NVIDIA 595.x kernel module compilation (missing strncpy API). Override
-  # the common setting here until a fixed driver lands in nixpkgs stable.
-  #
-  # (11-12-26) I changed to zen kernel for better gaming performance and hopefull stability in games.
-  #            It should still resolve to Linux 6.12.x which should have full driver support.
-  boot.kernelPackages = pkgs.linuxPackages_zen;
+  # Zen kernel for gaming — 1000Hz tick, full preemption, EEVDF scheduler tuning.
+  # Zen tracks 7.2.x (not 6.12 LTS), which breaks NVIDIA 595.x out of the box
+  # due to a missing #include <linux/string.h> in os-interface.c.
+  # We patch the driver below to fix this. Remove the override once NVIDIA
+  # ships a 7.x-compatible driver (likely 600.x+).
+  boot.kernelPackages = chaoticPkgs.linuxPackages_cachyos-lts;
 
   # Enable NVIDIA drivers
   services.xserver.videoDrivers = [ "nvidia" ];
+
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
+    "nvidia-x11"
+    "nvidia-settings"
+  ];
 
   hardware.graphics = {
     enable = true;
@@ -121,13 +130,13 @@ xdg.portal = {
     # https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus 
     # Only available from driver 515.43.04+
     # Currently alpha-quality/buggy, so false is currently the default.
-    open = false; # Used true for a while, then it broke. Worth looking into again
+    # Used true for a while, then it broke. Worth looking into again
+    open = false;
 
     # Enable the Nvidia settings menu,
 	  # accessible via `nvidia-settings`.
     nvidiaSettings = true;
 
-    # Optionally, you may need to select the appropriate driver version for your specific GPU.
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    package = chaoticUnfree.nvidia_cachyos-lts;
   };
 }

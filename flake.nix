@@ -4,10 +4,12 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";  # Chaotic-Nyx
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # TODO: REMOVE THIS - antigravity is already in nixpkgs and we don't need it as an input
     antigravity = {
       url = "github:jacopone/antigravity-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -38,6 +40,8 @@
       localSystem = hostSystem;
       config.allowUnfree = true;
     };
+    chaoticPkgs = inputs.chaotic.legacyPackages.${hostSystem};
+    chaoticUnfree = inputs.chaotic.unrestrictedPackages.${hostSystem};
   in
   {
     nixosConfigurations = {
@@ -50,16 +54,19 @@
           inherit username;
           inherit unstable;
           inherit hostSystem;
+          inherit chaoticPkgs;
+          inherit chaoticUnfree;
         };
 
         modules = [
           { nixpkgs.hostPlatform = hostSystem; }
+          inputs.chaotic.nixosModules.default # Adds Nyx binary cache & packages
           ./hosts/susanoo/default.nix
           home-manager.nixosModules.home-manager
           inputs.noctalia-greeter.nixosModules.default
           {
             home-manager.useUserPackages = true;
-            home-manager.useGlobalPkgs = false;
+            home-manager.useGlobalPkgs = true;
             home-manager.backupFileExtension = "backup";
             home-manager.users.ebeyl = {
               imports = [
