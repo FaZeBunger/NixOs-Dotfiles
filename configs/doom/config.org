@@ -13,7 +13,6 @@
   - [[#make-org-headers-look-nicer][Make Org headers look nicer]]
   - [[#merge-conflict-buttons][Merge Conflict Buttons]]
   - [[#org-roam-ui][Org-Roam-UI]]
-  - [[#make-c-libraries-work-with-lsp-inside-dev-shells][Make C Libraries work with LSP inside Dev Shells]]
   - [[#gpg-encryption-with-emacs][GPG Encryption with Emacs]]
   - [[#canvas-calendar-integration][Canvas Calendar Integration]]
   - [[#make-emacs-work-with-c-headers-on-nixos][Make Emacs work with C headers on NixOS]]
@@ -286,15 +285,6 @@ Adds a pretty graph view for emacs roam files. Like Obsidian but emacs.
           org-roam-ui-update-on-save t
           org-roam-ui-open-on-start t))
 #+end_src
-** Make C Libraries work with LSP inside Dev Shells
-
-#+begin_src emacs-lisp
-(after! lsp-mode
-  (setq lsp-clients-clangd-args
-        '("--query-driver=/nix/store/**/bin/*gcc*"
-          "--background-index")))
-#+end_src
-
 ** GPG Encryption with Emacs
 #+begin_src emacs-lisp
 ;; Use the modern EPA pinentry behavior
@@ -333,8 +323,22 @@ Adds a pretty graph view for emacs roam files. Like Obsidian but emacs.
 #+end_src
 ** Make Emacs work with C headers on NixOS
 #+begin_src emacs-lisp
-(setq lsp-clients-clangd-executable "clangd")
-(setq lsp-clients-clangd-args '("-j=6" "--background-index"))
+(after! lsp-mode
+  (let ((glibc-inc (string-trim
+                    (shell-command-to-string
+                     "nix eval --raw nixpkgs#glibc.dev.outPath 2>/dev/null"))))
+    (unless (string-empty-p glibc-inc)
+      (setenv "CPATH"
+              (let ((inc (concat glibc-inc "/include"))
+                    (cur (getenv "CPATH")))
+                (if (and cur (not (string-empty-p cur)))
+                    (concat inc ":" cur)
+                  inc)))))
+
+  (setq lsp-clients-clangd-args
+        '("--background-index"
+          "--header-insertion=never"
+          "--query-driver=/nix/store/*-gcc-wrapper-*/bin/*,/nix/store/*-clang-wrapper-*/bin/*")))
 #+end_src
 ** Remove Emacs Title Bar
 #+begin_src emacs-lisp
