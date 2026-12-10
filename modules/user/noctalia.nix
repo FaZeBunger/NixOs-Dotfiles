@@ -31,9 +31,6 @@
         padding = 4;
         capsule = false;
       };
-
-      # Example: Noctalia uses the default styling and allows you to
-      # configure the exact look inside the GUI settings menu!
     };
   };
 }

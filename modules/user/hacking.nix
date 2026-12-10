@@ -15,7 +15,7 @@
     nikto
 
     # Password Cracking
-    hydra
+    #hydra
     john
     hashcat
 
