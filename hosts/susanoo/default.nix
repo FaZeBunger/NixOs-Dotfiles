@@ -19,10 +19,13 @@
 services.displayManager.sessionPackages = [ pkgs.hyprland ];
 programs.xwayland.enable = true;
 
-services.scx = {
+services.scx-loader = {
   enable = true;
-  scheduler = "scx_lavd";   # scx_lavd is tailored specifically for gaming frametimes and latency
-  extraArgs = [ "--performance" ];
+  config = {
+    default_sched = "scx_lavd";   # tailored for gaming frametimes and latency
+    default_mode = "Gaming";
+    scheds.scx_lavd.gaming_mode = [ "--performance" ];
+  };
 };
 
 programs.gamescope = {

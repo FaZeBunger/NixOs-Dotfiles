@@ -1,11 +1,11 @@
-{ pkgs, inputs, ... }:
+{ pkgs, inputs, unstable, ... }:
 {
   home.packages = [
     pkgs._1password-gui
     pkgs.wl-clipboard
     pkgs.thunar
     pkgs.firefox
-    pkgs.vesktop
+    unstable.vesktop
     pkgs.hyprland
     pkgs.neovim
     pkgs.rofi

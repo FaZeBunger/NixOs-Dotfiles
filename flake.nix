@@ -2,25 +2,23 @@
   description = "Flake of Ethan Beyl";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";  # Chaotic-Nyx
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # TODO: REMOVE THIS - antigravity is already in nixpkgs and we don't need it as an input
-    antigravity = {
-      url = "github:jacopone/antigravity-nix";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia = {
-      url = "github:noctalia-dev/noctalia";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:noctalia-dev/noctalia/cachix";
     };
     noctalia-greeter = {
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    noctalia-plugins = {
+      url = "github:noctalia-dev/official-plugins";
+      flake = false;
     };
     niri = {
       url = "github:sodiboo/niri-flake";
@@ -28,7 +26,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, nixpkgs-unstable, niri, noctalia, antigravity, ... }@inputs:
+  outputs = { self, nixpkgs, home-manager, nixpkgs-unstable, niri, noctalia, ... }@inputs:
   let
     hostSystem = "x86_64-linux";
     name = "Ethan Beyl";
@@ -77,7 +75,6 @@
               inherit inputs;
               inherit username;
               inherit unstable;
-              inherit antigravity;
             };
           }
         ];
@@ -113,7 +110,6 @@
               inherit inputs;
               inherit username;
               inherit unstable;
-              inherit antigravity;
             };
           }
         ];
