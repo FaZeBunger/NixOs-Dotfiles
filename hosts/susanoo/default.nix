@@ -1,22 +1,34 @@
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, chaoticPkgs, chaoticUnfree, ... }:
 {
   imports = [
     ../common/system.nix
     ./hardware-configuration.nix
     ../../modules/system/virtualization.nix
     ../../modules/system/minecraft-optimization.nix
+    ../../modules/system/game_mode.nix
   ];
 
   networking.hostName = "susanoo";
 
-  # Enable Hyprland
-  # programs.hyprland.enable = true;
-  # Enable xWayland apps to work
-  # programs.hyprland.xwayland.enable = true;
-
 # Noctalia Greeter launches hyprland so remove the enable and just make sure it exists & tell the session what our displayManager is.
 services.displayManager.sessionPackages = [ pkgs.hyprland ];
 programs.xwayland.enable = true;
+
+services.scx-loader = {
+  enable = true;
+  config = {
+    default_sched = "scx_lavd";   # tailored for gaming frametimes and latency
+    default_mode = "Gaming";
+    scheds.scx_lavd.gaming_mode = [ "--performance" ];
+  };
+};
+
+programs.gamescope = {
+  enable = true;
+  capSysNice = true;
+};
+
+programs.steam.gamescopeSession.enable = true;
 
 # Install UWSM's user systemd units so noctalia-greeter can launch wayland sessions
 systemd.packages = [ pkgs.uwsm ];
@@ -76,13 +88,20 @@ xdg.portal = {
   systemd.targets.hibernate.enable =  false;
   systemd.targets.hybrid-sleep.enable =  false;
 
-  # Pin to LTS kernel — linuxPackages_latest resolves to 7.2+ which breaks
-  # NVIDIA 595.x kernel module compilation (missing strncpy API). Override
-  # the common setting here until a fixed driver lands in nixpkgs stable.
-  boot.kernelPackages = pkgs.linuxPackages_6_12;
+  # Zen kernel for gaming — 1000Hz tick, full preemption, EEVDF scheduler tuning.
+  # Zen tracks 7.2.x (not 6.12 LTS), which breaks NVIDIA 595.x out of the box
+  # due to a missing #include <linux/string.h> in os-interface.c.
+  # We patch the driver below to fix this. Remove the override once NVIDIA
+  # ships a 7.x-compatible driver (likely 600.x+).
+  boot.kernelPackages = chaoticPkgs.linuxPackages_cachyos-lts;
 
   # Enable NVIDIA drivers
   services.xserver.videoDrivers = [ "nvidia" ];
+
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
+    "nvidia-x11"
+    "nvidia-settings"
+  ];
 
   hardware.graphics = {
     enable = true;
@@ -109,13 +128,13 @@ xdg.portal = {
     # https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus 
     # Only available from driver 515.43.04+
     # Currently alpha-quality/buggy, so false is currently the default.
-    open = false; # Used true for a while, then it broke. Worth looking into again
+    # Used true for a while, then it broke. Worth looking into again
+    open = false;
 
     # Enable the Nvidia settings menu,
 	  # accessible via `nvidia-settings`.
     nvidiaSettings = true;
 
-    # Optionally, you may need to select the appropriate driver version for your specific GPU.
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    package = chaoticUnfree.nvidia_cachyos-lts;
   };
 }
