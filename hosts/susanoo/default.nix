@@ -9,10 +9,9 @@
 
   networking.hostName = "susanoo";
 
-  # Enable Hyprland
-  programs.hyprland.enable = true;
-  # Enable xWayland apps to work
-  programs.hyprland.xwayland.enable = true;
+  # Enable Hyprland & Enable xWayland apps to work
+   programs.hyprland.enable = true;
+   programs.hyprland.xwayland.enable = true;
 
   #Mount Other Drives
   fileSystems."/mnt/ssd1" = {

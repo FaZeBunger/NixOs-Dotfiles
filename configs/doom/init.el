@@ -153,7 +153,7 @@
        ;;ledger            ; be audit you can be
        (lua +lsp)               ; one-based indices? one-based indices
        markdown          ; writing docs for people to ignore
-       ;;nim               ; python + lisp at the speed of c
+       (nim +lsp +treesitter)              ; python + lisp at the speed of c
        (nix +lsp +treesitter)               ; I hereby declare "nix geht mehr!"
        ;;ocaml             ; an objective camel
        ;;odin              ; C, minus its footguns
