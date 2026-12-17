@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, hostname, username, timezone, defaultLocale, ... }:
+{ config, lib, pkgs, inputs, hostname, username, timezone, defaultLocale, ... }:
 {
   imports =
     [
@@ -81,6 +81,8 @@
 
   nix.settings = {
     download-buffer-size = 524288000; # 500 MB
+    extra-substituters = [ "https://noctalia.cachix.org" ];
+    extra-trusted-public-keys = [ "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=" ];
   };
 
   # Bootloader. Make sure to configure it properly!
@@ -90,8 +92,8 @@
   # Also add drivers for SD Cards
   boot.supportedFilesystems = [ "ntfs" "exfat" "vfat"];
 
-  # Always use latest Linux Kernel Version
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  # Always use latest Linux Kernel Version by default; hosts may override
+  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
 
   # Needed for wazuh scanning
   boot.kernel.sysctl = {
@@ -199,6 +201,7 @@
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
     localNetworkGameTransfers.openFirewall = true;
+    extraCompatPackages = [ pkgs.proton-ge-bin ];
   };
 
   programs.wireshark.enable = true;

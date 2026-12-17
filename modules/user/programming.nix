@@ -4,26 +4,31 @@
   home.packages = with pkgs; [
     docker-compose
     lazydocker
-    pkgs.gh
-    pkgs.git
-    pkgs.delta # Git syntax highlighting pager
-    pkgs.cargo
-    pkgs.eclipses.eclipse-java
-    pkgs.go
-    pkgs.nodejs_24
-    pkgs.logisim-evolution
-    pkgs.kicad
-    pkgs.proton-vpn
-    pkgs.python3 # Python
-    pkgs.python312Packages.pip # Python Pip
-    pkgs.pkg-config # C utility for libraries
-    pkgs.clang
-    pkgs.clang-tools
-    pkgs.cmake
-    pkgs.cmake-language-server
-    pkgs.cmake-lint
-    pkgs.cmake-format
-    pkgs.aider-chat-full
+    gh
+    git
+    delta # Git syntax highlighting pager
+    lean4
+    cargo
+    eclipses.eclipse-java
+    go
+    nodejs_24
+    logisim-evolution
+    kicad
+    proton-vpn
+    python312Packages.pip # Python Pip
+    (python3.withPackages (ps: with ps; [
+      pillow
+      tkinter
+      requests
+    ]))
+    pkg-config # C utility for libraries
+    clang
+    clang-tools
+    cmake
+    cmake-language-server
+    cmake-lint
+    cmake-format
+    antigravity-ide
   ];
 
   programs.lazygit = {

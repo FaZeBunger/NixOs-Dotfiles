@@ -5,14 +5,10 @@
     ../../modules/user/essentials.nix
     ../../modules/user/fish.nix
     ../../modules/user/doomemacs.nix
-    ../../modules/user/antigravity.nix
     ../../modules/user/programming.nix
-    ../../modules/user/hacking.nix
     ../../modules/user/noctalia.nix
   ];
 
-
-  nixpkgs.config.allowUnfree = true;
 
   # Home Manager needs a bit of information about you and the paths it should
   # manage.

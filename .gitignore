@@ -3,3 +3,5 @@
 *.log
 tmp/
 .secrets
+secrets/
+docs/book/

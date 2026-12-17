@@ -1,11 +1,11 @@
-{ pkgs, inputs, ... }:
+{ pkgs, inputs, unstable, ... }:
 {
   home.packages = [
     pkgs._1password-gui
     pkgs.wl-clipboard
     pkgs.thunar
     pkgs.firefox
-    pkgs.vesktop
+    unstable.vesktop
     pkgs.hyprland
     pkgs.neovim
     pkgs.rofi
@@ -14,7 +14,6 @@
     pkgs.fastfetch
     pkgs.persepolis   # A python download manager for linux. Since free download manager isn't in the nix store
 
-    pkgs.grimblast # Screenshot tool
     pkgs.magic-wormhole
     pkgs.qdirstat # WinDirStat for Linux
     pkgs.ffmpeg
