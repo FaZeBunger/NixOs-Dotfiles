@@ -10,11 +10,6 @@
 
   networking.hostName = "susanoo";
 
-  # Enable Hyprland
-  # programs.hyprland.enable = true;
-  # Enable xWayland apps to work
-  # programs.hyprland.xwayland.enable = true;
-
 # Noctalia Greeter launches hyprland so remove the enable and just make sure it exists & tell the session what our displayManager is.
 services.displayManager.sessionPackages = [ pkgs.hyprland ];
 programs.xwayland.enable = true;
