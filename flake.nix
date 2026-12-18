@@ -20,13 +20,9 @@
       url = "github:noctalia-dev/official-plugins";
       flake = false;
     };
-    niri = {
-      url = "github:sodiboo/niri-flake";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
   };
 
-  outputs = { self, nixpkgs, home-manager, nixpkgs-unstable, niri, noctalia, ... }@inputs:
+  outputs = { self, nixpkgs, home-manager, nixpkgs-unstable, noctalia, ... }@inputs:
   let
     hostSystem = "x86_64-linux";
     name = "Ethan Beyl";
@@ -99,7 +95,7 @@
           inputs.noctalia-greeter.nixosModules.default
           {
             home-manager.useUserPackages = true;
-            home-manager.useGlobalPkgs = false;
+            home-manager.useGlobalPkgs = true;
             home-manager.backupFileExtension = "backup";
             home-manager.users.ebeyl = {
               imports = [

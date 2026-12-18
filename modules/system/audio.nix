@@ -8,7 +8,8 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
+    # This is deprecated. Users should now install pkgs.pipewire.jack and then run programs that need JACK emulation using pw-jack
+    # jack.enable = true;
     wireplumber = {
       enable = true; # Ensure WirePlumber is enabled
       extraConfig.bluetoothEnhancements = {
